@@ -1,0 +1,16 @@
+# Archivos objeto y ejecutables
+*.o
+*.out
+shell
+p3
+
+# Archivos de depuración / core dumps
+*.dSYM/
+core
+vgcore.*
+
+# Entornos y editores (VS Code, CLion, etc.)
+.vscode/
+.idea/
+*.swp
+*~
