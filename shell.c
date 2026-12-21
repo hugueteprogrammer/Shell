@@ -296,21 +296,20 @@ void Do_pmap (void) /*sin argumentos*/{
         return;
     }
     if (pid==0){
-        if (execvp(argv[0],argv)==-1)
-            perror("cannot execute pmap (linux, solaris)");
+        if (execvp(argv[0], argv) == -1)
+            perror("No se pudo ejecutar pmap (Linux, Solaris)");
 
-        argv[0]="procstat"; argv[1]="vm"; argv[2]=elpid; argv[3]=NULL;
-        if (execvp(argv[0],argv)==-1)/*No hay pmap, probamos procstat FreeBSD */
-            perror("cannot execute procstat (FreeBSD)");
+        argv[0] = "procstat"; argv[1] = "vm"; argv[2] = elpid; argv[3] = NULL;
+        if (execvp(argv[0], argv) == -1)
+            perror("No se pudo ejecutar procstat (FreeBSD)");
 
-        argv[0]="procmap",argv[1]=elpid;argv[2]=NULL;
-        if (execvp(argv[0],argv)==-1)  /*probamos procmap OpenBSD*/
-            perror("cannot execute procmap (OpenBSD)");
+        argv[0] = "procmap"; argv[1] = elpid; argv[2] = NULL;
+        if (execvp(argv[0], argv) == -1)
+            perror("No se pudo ejecutar procmap (OpenBSD)");
 
-        argv[0]="vmmap"; argv[1]="-interleave"; argv[2]=elpid;argv[3]=NULL;
-        if (execvp(argv[0],argv)==-1) /*probamos vmmap Mac-OS*/
-            perror("cannot execute vmmap (Mac-OS)");
-        exit(1);
+        argv[0] = "vmmap"; argv[1] = "-interleave"; argv[2] = elpid; argv[3] = NULL;
+        if (execvp(argv[0], argv) == -1)
+            perror("No se pudo ejecutar vmmap (macOS)");
     }
     waitpid (pid,NULL,0);
 }
@@ -854,14 +853,14 @@ void Cmd_free(ListaBloques *L, char *args[]) {
             break;
 
         case SHARED_MEM:
-            if (shmdt(addr) == -1) { // Desvincula memoria compartida [cite: 23, 37]
+            if (shmdt(addr) == -1) { // Desvincula memoria compartida 
                 perror("Error al desvincular SHM (shmdt)");
                 return;
             }
             printf("Desvinculado bloque SHARED en %p (Clave: %#lx).\n", addr, (long)B->info_extra.clave);
             break;
         case MMAP_FILE:
-            if (munmap(addr, B->tamano) == -1) { // Desmapea el archivo [cite: 30, 37]
+            if (munmap(addr, B->tamano) == -1) { // Desmapea el archivo 
                 perror("Error al desmapear MMAP (munmap)");
                 return;
             }
@@ -1483,20 +1482,8 @@ void setdirparams(char *args[], Estados *estado) {
 }
 
 //Muestra información de los autores del programa
-void authors(char * args[]) {
-    if (*args == NULL) {
-        printf(" Nombre: Hugo Fernández Hernández | Login: hugo.fernandez.hernandez@udc.es\n");
-        printf(" Nombre: Víctor Devesa Fernández | Login: v.devesa@udc.es\n");
-    }
-    else if (strcmp(*args, "-l") == 0) {
-        printf(" hugo.fernandez.hernandez@udc.es\n v.devesa@udc.es\n");
-    }
-    else if (strcmp(*args, "-n") == 0) {
-        printf(" Hugo Fernández Hernández\n Víctor Devesa Fernández\n");
-    }
-    else {
-        printf("Argumento no reconocido: %s\n", *args);
-    }
+void authors() {
+    printf(" Autores: Hugo Fernández Hernández y Víctor Devesa Fernández\n");
 }
 
 //Imprime el PID del proceso actual o el del padre
@@ -1581,7 +1568,7 @@ void help(char *args[]) {
         "Usa 'help <comando>' para ver el detalle de cada uno.\n\n"
 
         "[GENERAL Y SISTEMA]\n"
-        "  authors [-l|-n]              getpid [-p]           infosys\n"
+        "  authors                      getpid [-p]           infosys\n"
         "  date [-d|-t]                 hour                  help [cmd]\n"
         "  historic [N|-N|-count|-clear]\n"
         "  exit | quit | bye\n\n"
@@ -1616,242 +1603,243 @@ void help(char *args[]) {
 }
 
 //Muestra ayuda sobre el comand pedido
-void helpcommands(char * args[]) {
-    printf("HELP\n");
+void helpcommands(char *args[]) {
+    printf("AYUDA\n");
     if (strcmp(*args, "authors") == 0) {
-        printf("authors: prints the names and logins of the program authors\n"
-            "\tauthors -l: prints only the logins\n"
-            "\tauthors -n: prints only the names\n");
+        printf("authors: muestra los nombres de los autores del programa\n");
     }
     else if (strcmp(*args, "getpid") == 0) {
-        printf("getpid: prints the process id\n"
-               "\tgetpid -p: prints the process id of the shell's parent process\n");
+        printf("getpid: muestra el PID del proceso actual\n"
+               "\tgetpid -p: muestra el PID del proceso padre de la shell\n");
     }
     else if (strcmp(*args, "chdir") == 0) {
-        printf("chdir [dir]: Changes the current working directory of the shell to dir. When invoked without arguments it prints the current working directory\n");
+        printf("chdir [dir]: cambia el directorio de trabajo actual a dir. Sin argumentos, muestra el directorio actual\n");
     }
     else if (strcmp(*args, "getcwd") == 0) {
-        printf("getcwd: Prints the current working directory of the shell's current directory\n");
+        printf("getcwd: muestra el directorio de trabajo actual de la shell\n");
     }
     else if (strcmp(*args, "date") == 0) {
-        printf("date: prints the current date in format DD/MM/YYYY and the current time in the format hh:mm:ss\n"
-            "\tdate -d: prints the current date in the format DD/MM/YYYY\n"
-            "\tdate -t: prints the current time in the formart hh:mm:ss\n");
+        printf("date: muestra la fecha (DD/MM/AAAA) y la hora actual (hh:mm:ss)\n"
+               "\tdate -d: muestra solo la fecha actual (DD/MM/AAAA)\n"
+               "\tdate -t: muestra solo la hora actual (hh:mm:ss)\n");
     }
     else if (strcmp(*args, "hour") == 0) {
-        printf("hour: prints the current time in the formart hh:mm:ss\n");
+        printf("hour: muestra la hora actual en formato hh:mm:ss\n");
     }
     else if (strcmp(*args, "historic") == 0) {
-        printf("historic: prints all the comands that have been input with theirorder number\n"
-               "\thistoric N: repeats command number N\n"
-               "\thistoric -N: prints only the last N commands\n"
-               "\thistoric -count: prints the number of commands in the historic list\n"
-               "\thistoric -clear: clear the list of commands\n");
+        printf("historic: muestra todos los comandos introducidos con su número de orden\n"
+               "\thistoric N: repite el comando número N\n"
+               "\thistoric -N: muestra los últimos N comandos\n"
+               "\thistoric -count: muestra el número de comandos en el historial\n"
+               "\thistoric -clear: borra la lista del historial\n");
     }
     else if (strcmp(*args, "open") == 0) {
-        printf("open: opens a file and adds it and eliminates the item from the list\n");
+        printf("open [fich] [modo]: abre un fichero y lo añade a la tabla de ficheros abiertos\n");
     }
     else if (strcmp(*args, "close") == 0) {
-        printf("close: closes the file\n");
+        printf("close [df]: cierra el descriptor de fichero df\n");
     }
     else if (strcmp(*args, "dup") == 0) {
-        printf("dup: duplicates the file descriptor\n");
+        printf("dup [df]: duplica el descriptor de fichero df\n");
     }
     else if (strcmp(*args, "listopen") == 0) {
-        printf("listopen: lists the shell open files\n");
+        printf("listopen: lista los ficheros abiertos por la shell\n");
     }
     else if (strcmp(*args, "infosys") == 0) {
-        printf("infosys: prints information on the machine running the shell\n");
+        printf("infosys: muestra información sobre la máquina y el sistema operativo\n");
     }
     else if (strcmp(*args, "create") == 0) {
         if (args[1] == NULL) {
-            printf("create: Creates a new file\n");
+            printf("create [nam]: crea un nuevo directorio\n"
+                   "\tcreate -f [nam]: crea un nuevo fichero con el nombre indicado\n");
         }
         else if (strcmp(args[1], "-f") == 0) {
-            printf("create: Creates a new file with the given name\n");
+            printf("create -f [nam]: crea un nuevo fichero con el nombre indicado\n");
         }
     }
     else if (strcmp(*args, "setdirparams") == 0) {
         printf("setdirparams:\n"
-            "\tlong|short: stablishes parameters for listing with dir: long or short format\n"
-            "\tlink|nolink: stablishes parameters for listing with dir: list (or not) symbolic link destination\n"
-            "\thid|nohid: stablishes parameters for listing with dir: list or omit hidden files\n"
-            "\treca|recb|norec: stablishes parameters for listing with dir: recurse directories (after), recurse directories (before) o do not recurse\n");
+               "\tlong|short: establece el formato de listado de dir (largo o corto)\n"
+               "\tlink|nolink: muestra u oculta el destino de los enlaces simbólicos\n"
+               "\thid|nohid: muestra u omite los ficheros ocultos\n"
+               "\treca|recb|norec: recursión después (reca), antes (recb) o sin recursión (norec)\n");
     }
     else if (strcmp(*args, "getdirparams") == 0) {
-        printf("getdirparams: shows de value of the parameters for listing with dir\n");
+        printf("getdirparams: muestra el valor actual de los parámetros de listado de dir\n");
     }
     else if (strcmp(*args, "dir") == 0) {
-        printf("dir [n1,n2,n3...]: shows information for files/dirs n1, n2, n3...\n");
-    }
-    else if (strcmp(*args, "dir -d") == 0) {
-        printf("dir -d: the same as dir, but in the case en of the names n1, n2 ...is a directory, ITS CONTENTS are listed. B\n");
+        if (args[1] != NULL && strcmp(args[1], "-d") == 0) {
+            printf("dir -d [n1 n2 ...]: igual que dir, pero si algún nombre es un directorio lista su contenido\n");
+        } else {
+            printf("dir [n1 n2 ...]: muestra información de los ficheros/directorios indicados\n"
+                   "\tdir -d [n1 n2 ...]: lista el contenido de los directorios indicados\n");
+        }
     }
     else if (strcmp(*args, "erase") == 0) {
-        printf("erase [n1,n2,n3...]: deletes files and/or empty directories, named n1, n2...\n");
+        printf("erase [n1 n2 ...]: elimina ficheros y/o directorios vacíos\n");
     }
     else if (strcmp(*args, "delrec") == 0) {
-        printf("delrec [n1,n2,n3...]: deletes files and/or non empty directories (recursively) named n1, n2...\n");
+        printf("delrec [n1 n2 ...]: elimina ficheros y/o directorios no vacíos de forma recursiva\n");
     }
     else if (strcmp(*args, "lseek") == 0) {
-        printf("lseek [df, off, ref]: positions the offset in an open file\n");
+        printf("lseek [df] [off] [ref]: posiciona el offset en un fichero abierto\n");
     }
     else if (strcmp(*args, "writestr") == 0) {
-        printf("writestr [df, str]: Write the string str in the open file with descriptor df\n");
+        printf("writestr [df] [str]: escribe la cadena str en el fichero abierto con descriptor df\n");
     }
     else if (strcmp(*args, "malloc") == 0) {
         if (args[1] == NULL) {
-            printf("malloc: Lists the blocks allocated with the malloc command\n");
+            printf("malloc: lista los bloques asignados con malloc\n"
+                   "\tmalloc [n]: reserva un bloque de memoria dinámica de n bytes\n"
+                   "\tmalloc -free [n]: libera un bloque de memoria dinámica de tamaño n\n");
         }
         else if (strcmp(args[1], "-free") == 0) {
-            printf("malloc -free [n]: Deallocates a block of malloc memory of size n (provided it has been previously allocated with allocate). Updates the list of memory blocks. If there is more than one block of size n allocated, deallocates ONE of them\n");
+            printf("malloc -free [n]: libera un bloque de memoria malloc de tamaño n y actualiza la lista\n");
         }
-        else{
-            printf("malloc [n]: Allocates a block of malloc memory of size n bytes. Updates the list ofmemory blocks\n");
+        else {
+            printf("malloc [n]: reserva un bloque de memoria malloc de n bytes y actualiza la lista\n");
         }
     }
     else if (strcmp(*args, "mmap") == 0) {
         if (args[1] == NULL) {
-            printf("mmap: Lists the blocks allocated with the mmap command\n");
+            printf("mmap: lista los bloques mapeados con mmap\n"
+                   "\tmmap [fich] [perm]: mapea el fichero en memoria con los permisos indicados (rwx)\n"
+                   "\tmmap -free [fich]: desmapea el fichero de memoria\n");
         }
         else if (strcmp(args[1], "-free") == 0) {
-            printf("mmap -free [fich]: Unmaps file fich from memory (provided it has been previously mapped).Updates the list of memory blocks. If fich has been mapped several times, it unmaps ONE of them\n");
+            printf("mmap -free [fich]: desmapea el fichero fich de memoria y actualiza la lista\n");
         }
-        else{
-            printf("mmap [fich, perm]: Maps the file fich to memory with permissions perm. (perm is in the format rwx, ---). Updates the list of memory blocks\n");
+        else {
+            printf("mmap [fich] [perm]: mapea el fichero fich en memoria con permisos perm (rwx, ---)\n");
         }
     }
     else if (strcmp(*args, "shared") == 0) {
         if (args[1] == NULL) {
-            printf("shared: Lists the blocks allocated with the shared command\n");
+            printf("shared: lista los bloques de memoria compartida asignados\n");
         }
         else if (strcmp(args[1], "-free") == 0) {
-            printf("shared -free [cl]: Detaches a block of shared memory of key cl (provided it has been previously allocated). Updates the list of memory blocks\n");
+            printf("shared -free [cl]: desvincula el bloque de memoria compartida con clave cl\n");
         }
         else if (strcmp(args[1], "-create") == 0) {
-            printf("shared: -create [cl, n]: Creates a block of shared memory with key cl and size n and attaches it to the process address space.Updates the list of memory blocks\n");
+            printf("shared -create [cl] [n]: crea un segmento de memoria compartida de clave cl y tamaño n y lo vincula al proceso\n");
         }
-        else if (strcmp(args[1], "delkey") == 0) {
-            printf("shared -delkey [cl]: Removes de memory block of key cl from the system. IT DOES NOT DETACH THE SHARED MEMORY WITH THAT KEY SHOULD IT BE ATTACHED\n");
+        else if (strcmp(args[1], "-delkey") == 0) {
+            printf("shared -delkey [cl]: marca el segmento de memoria compartida de clave cl para su eliminación del sistema\n");
         }
-        else{
-            printf("shared [cl]: Attaches a block of shared memory with key cl to the process address space (the block must be already created but not necessarily attached to the process space). Updates the list of memory blocks\n");
+        else {
+            printf("shared [cl]: vincula un segmento de memoria compartida ya existente con clave cl al proceso\n");
         }
     }
-    else if (strcmp(*args, "free")==0) {
-        printf("free [addr]: Deallocates the block with address addr. (if it is a malloc block, it frees it; if it is a shared memory block, it detaches it….). Updates the list of memory blocks\n");
+    else if (strcmp(*args, "free") == 0) {
+        printf("free [addr]: libera o desvincula el bloque en la dirección addr (malloc, shared o mmap) y actualiza la lista\n");
     }
-    else if (strcmp(*args, "memfill")==0) {
-        printf("memfill [addr, cont, ch]: Fills the memory with character ch, starting at address addr, for cont bytes\n");
+    else if (strcmp(*args, "memfill") == 0) {
+        printf("memfill [addr] [cont] [ch]: rellena cont bytes de memoria desde addr con el carácter ch\n");
     }
-    else if (strcmp(*args, "memdump")==0) {
-        printf("memdump [addr, cont]: Dumps the contents of cont bytes of memory at address addr to the screen. Dumps hex codes, and for printable characters the associated character.\n"
-        "Newline, tabs, carriage returns, should be printed as in C:/n, /t and /r. Non printable characters should be printed as blanks (to maintain correspondence with hex codes)\n");
+    else if (strcmp(*args, "memdump") == 0) {
+        printf("memdump [addr] [cont]: vuelca en pantalla cont bytes de memoria desde addr en hexadecimal y ASCII\n");
     }
-    else if (strcmp(*args, "mem")==0) {
-        if (args[1]==NULL) {
+    else if (strcmp(*args, "mem") == 0) {
+        if (args[1] == NULL) {
+            printf("mem [-funcs|-vars|-blocks|-all|-pmap]: muestra información de memoria del proceso\n");
             return;
         }
         if (strcmp(args[1], "-funcs") == 0) {
-            printf("mem -funcs: Prints the addresses of 3 program functions and 3 library functions\n");
+            printf("mem -funcs: muestra las direcciones de 3 funciones del programa y 3 de librería\n");
         }
         else if (strcmp(args[1], "-vars") == 0) {
-            printf("mem -vars: Prints the addresses of 3 external, 3 external initialized, 3 static, 3 static initialized and 3 automatic variables\n");
+            printf("mem -vars: muestra las direcciones de variables locales, globales y estáticas (inicializadas y sin inicializar)\n");
         }
         else if (strcmp(args[1], "-blocks") == 0) {
-            printf("mem -blocks: Prints the list of allocated blocks (with malloc, shared and pmap)\n");
+            printf("mem -blocks: muestra la lista de bloques asignados (malloc, shared y mmap)\n");
         }
         else if (strcmp(args[1], "-all") == 0) {
-            printf("mem -all: Prints all of the above (-funcs, -vars and -blocks)\n");
+            printf("mem -all: muestra la salida combinada de -vars, -funcs y -blocks\n");
         }
         else if (strcmp(args[1], "-pmap") == 0) {
-            printf("mem -pmap: Shows the output of the command pmap for the shell process (vmmap en macos)\n");
+            printf("mem -pmap: muestra la salida de pmap (o equivalente) para el proceso de la shell\n");
         }
     }
     else if (strcmp(*args, "readfile") == 0) {
-        printf("readfile [file, addr, cont]: Reads cont bytes of a file into memory address addr\n");
+        printf("readfile [fich] [addr] [cont]: lee cont bytes de un fichero en la dirección de memoria addr\n");
     }
     else if (strcmp(*args, "writefile") == 0) {
-        printf("writefile [file, addr, cont]: Writes to a file cont bytes starting at memory address addr\n");
+        printf("writefile [fich] [addr] [cont]: escribe en un fichero cont bytes desde la dirección de memoria addr\n");
     }
     else if (strcmp(*args, "read") == 0) {
-        printf("read [df, addr, cont]: The same as readfile but we use a (already opened) file descriptor\n");
+        printf("read [df] [addr] [cont]: igual que readfile, pero usando un descriptor de fichero ya abierto\n");
     }
     else if (strcmp(*args, "write") == 0) {
-        printf("write [df, addr, cont]: The same as writefile but we use a (already opened) file descriptor\n");
+        printf("write [df] [addr] [cont]: igual que writefile, pero usando un descriptor de fichero ya abierto\n");
     }
     else if (strcmp(*args, "recurse") == 0) {
-        printf("recurse [n]: Executes the recursive function n times. This funcion has an automatic array of size 1024, a static array of size 1024 and prints the addresses of both arrays and its parameter (as well as the number of recursion) before calling itself\n");
+        printf("recurse [n]: ejecuta una función recursiva n veces mostrando las direcciones de un array automático, uno estático y su parámetro\n");
     }
-    else if (strcmp(*args, "uid")==0) {
-        if (args[1]==NULL) {
+    else if (strcmp(*args, "uid") == 0) {
+        if (args[1] == NULL) {
+            printf("uid [-get | -set [-l] id]: consulta o modifica las credenciales del proceso\n");
             return;
         }
         if (strcmp(args[1], "-get") == 0) {
-            printf("uid -get: Views the process's credentials (real and efective)\n");
+            printf("uid -get: muestra las credenciales real y efectiva del proceso\n");
         }
         else if (strcmp(args[1], "-set") == 0) {
-            printf("uid -set [-l] id: Set the process efective credential (-l for login). id is the uid or the loginname if -l is specified\n");
+            printf("uid -set [-l] id: establece la credencial efectiva del proceso (usa -l para indicar nombre de usuario)\n");
         }
     }
-    else if (strcmp(*args, "envvar")==0) {
-        if (args[1]==NULL) {
+    else if (strcmp(*args, "envvar") == 0) {
+        if (args[1] == NULL) {
+            printf("envvar [-show var | -change [-a|-e|-p] var val]: consulta o modifica variables de entorno\n");
             return;
         }
         if (strcmp(args[1], "-show") == 0) {
-            printf("envvar -show v1: Shows the value and address of environment variable v1. The variable should be accessed by three three differentways: by main() third argument, by environ and by using library function getenv\n");
+            printf("envvar -show v1: muestra el valor y dirección de la variable v1 mediante arg3 de main, environ y getenv\n");
         }
         else if (strcmp(args[1], "-change") == 0) {
-            printf("envvar -change [-a|-e|-p] v val: Changes the value of an environment variable.\n"
-                   "\t-a: access is through main's third arg\n"
-                   "\t-e: access is through environ\n"
-                   "\t-p: putenv is used. Note that if the variable does not exist, putenv will atomatically create a new variable.\n");
+            printf("envvar -change [-a|-e|-p] v val: cambia el valor de una variable de entorno\n"
+                   "\t-a: accede a través del tercer argumento de main\n"
+                   "\t-e: accede a través de environ\n"
+                   "\t-p: usa putenv (si la variable no existe, la crea automáticamente)\n");
         }
     }
-    else if (strcmp(*args, "showenv")==0) {
-        printf("showenv: Shows the process environment accesing through main's third arg\n");
-        if (args[1]==NULL) {
+    else if (strcmp(*args, "showenv") == 0) {
+        printf("showenv: muestra el entorno del proceso a través del tercer argumento de main\n");
+        if (args[1] == NULL) {
             return;
         }
         if (strcmp(args[1], "-environ") == 0) {
-            printf("\tshowenv -environ: accesses through external var char **environ\n");
+            printf("\tshowenv -environ: accede a través de la variable externa char **environ\n");
         }
         else if (strcmp(args[1], "-addr") == 0) {
-            printf("\tshowenv -addr: shows the value (as pointer) of environ and mains third arg, as well as the addresses where they are stored\n");
+            printf("\tshowenv -addr: muestra el valor y la dirección de memoria de environ y del tercer argumento de main\n");
         }
     }
     else if (strcmp(*args, "fork") == 0) {
-        printf("fork: The shell does the fork system call and waits for its child to end\n");
+        printf("fork: ejecuta la llamada al sistema fork y espera a que termine el proceso hijo\n");
     }
     else if (strcmp(*args, "exec") == 0) {
-        printf("exec [progspec]: executes, without creating a new process, the program described by progspec.\n");
+        printf("exec [progspec]: ejecuta el programa indicado sin crear un proceso nuevo\n");
     }
     else if (strcmp(*args, "jobs") == 0) {
-        printf("jobs :Lists background processes\n");
+        printf("jobs: lista los procesos en segundo plano\n");
     }
     else if (strcmp(*args, "deljobs") == 0) {
-        printf("deljobs: deletes background processes fron the list\n");
-        if (args[1]==NULL) {
+        printf("deljobs: elimina procesos en segundo plano de la lista\n");
+        if (args[1] == NULL) {
             return;
         }
         if (strcmp(args[1], "-term") == 0) {
-            printf("deljobs -term: deletes those who terminated normally\n");
+            printf("\tdeljobs -term: elimina los procesos terminados normalmente\n");
         }
         else if (strcmp(args[1], "-sig") == 0) {
-            printf("deljobs -sig: deletes those who terminated by a signal\n");
+            printf("\tdeljobs -sig: elimina los procesos terminados por una señal\n");
         }
     }
-    else if (strcmp(*args, "exit") == 0) {
-        printf("exit: ends the shell\n");
-    }
-    else if (strcmp(*args, "quit") == 0) {
-        printf("quit: ends the shell\n");
-    }
-    else if (strcmp(*args, "bye") == 0) {
-        printf("bye: ends the shell\n");
+    else if (strcmp(*args, "exit") == 0 || strcmp(*args, "quit") == 0 || strcmp(*args, "bye") == 0) {
+        printf("%s: finaliza la ejecución de la shell\n", *args);
     }
     else {
-        printf("unknown command\n");
+        printf("Comando desconocido: %s\n", *args);
     }
 }
 
@@ -1912,7 +1900,7 @@ void Cmd_dup (tList *l, char * tr[]) {
     }
     p = NombreFicheroDescriptor(*l, descriptor);
     if (p == NULL) {
-        printf("Error: Descriptor %d not found in the list\n", descriptor);
+        printf("Error: No se encontró el descriptor %d en la lista\n", descriptor);
         return;
     }
     if ((duplicado = dup(descriptor)) == -1) {
@@ -2016,7 +2004,7 @@ bool procesarEntrada(Estados *estado, tHistoric *h, tList *l, ListaBloques *L, L
         else if (strcmp(args[0], "listopen") == 0)
             ListarFicherosAbiertos(*l);
         else if (strcmp(args[0], "authors") == 0)
-            authors(&args[1]);
+            authors();
         else if (strcmp(args[0], "getpid") == 0)
             pid(&args[1]);
         else if (strcmp(args[0], "date") == 0)
@@ -2159,7 +2147,7 @@ int main(int argc, char *argv[], char *envp[]) {
     AnadirAFicherosAbiertos(&l, 2, "error estandar", O_RDWR);
     bool terminado = false;
     char cadena[MAXCADENA];
-    printf("help [command] for extra information about the commands on this shell\nquit, bye or exit for leaving this shell\n\n");
+    printf("Usa 'help [comando]' para ver información detallada de cada comando.\n""Usa 'quit', 'bye' o 'exit' para salir de la shell.\n\n");    
     while (!terminado) {
         printf("# ");
         if (fgets(cadena, MAXCADENA, stdin) == NULL) {
