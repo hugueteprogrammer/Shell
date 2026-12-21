@@ -42,3 +42,8 @@ Intérprete de comandos (shell) desarrollado en **C** sobre entorno **Linux/POSI
 ├── memoria.c/h    # Lista enlazada de bloques de memoria (malloc, mmap, shared)
 ├── procesos.c/h   # Gestión de procesos en segundo plano y tabla de señales
 └── Makefile       # Reglas de compilación
+```
+
+## Ejecutar la prueba del shell con valgrind
+
+valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes ./shell < test.txt

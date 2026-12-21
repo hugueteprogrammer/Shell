@@ -190,8 +190,9 @@ void LiberarMemoria(ListaBloques *L) {
         if (p->Tipo == MALLOC_MEM)
             free(p->direccion);
         else if (p->Tipo == MMAP_FILE) {
-            if (munmap(p->direccion, p->tamano)==-1)
+            if (munmap(p->direccion, p->tamano) == -1)
                 perror("munmap");
+            close(p->info_extra.mmap_info.descriptor_fichero);
         }
         else {
             if (shmdt(p->direccion)==-1)

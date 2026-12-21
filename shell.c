@@ -231,6 +231,7 @@ void DesmapearFichero(tList *L, ListaBloques *B, char *fichero) {
         perror("munmap");
         return;
     }
+    close(df);
     EliminarBloquePorDireccion(B,p);
     EliminarDeFicherosAbiertos(L,df);
 }
@@ -1216,6 +1217,7 @@ void cmd_lseek(char *args[]) {
         }
         else {
             printf("Referencia no válida\n");
+            return;
         }
         //La función lseek es una llamada al sistema que permite cambiar la posición del puntero de lectura/escritura de un descriptor de archivo abierto.
         //Se utiliza para el acceso aleatorio a archivos, moviendo el puntero a una posición específica para leer o escribir datos en cualquier parte de un archivo.
@@ -2096,6 +2098,7 @@ bool procesarEntrada(Estados *estado, tHistoric *h, tList *l, ListaBloques *L, L
             proc_deljobs(LP,args[1]);
         else if (strcmp(args[0], "quit") == 0 || strcmp(args[0], "exit") == 0 || strcmp(args[0], "bye") == 0) {
             free(comando);
+            printf("Saliendo de la shell. ¡Hasta pronto!\n");
             return true; // salir
         }
         else
