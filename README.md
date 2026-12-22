@@ -43,3 +43,101 @@ Intérprete de comandos (shell) desarrollado en **C** sobre entorno **Linux/POSI
 ├── procesos.c/h   # Gestión de procesos en segundo plano y tabla de señales
 └── Makefile       # Reglas de compilación
 ```
+
+---
+
+## 🚀 Instalación y ejecución
+
+### Requisitos
+
+- Sistema operativo **Linux / POSIX**
+
+- Compilador **GCC**
+
+- **Make**
+
+### Compilación y ejecución
+
+1. Clona el repositorio y entra en la carpeta del proyecto:
+
+   ```bash
+
+   git clone https://github.com/hugueteprogrammer/Shell.git
+
+   cd Shell
+
+   ```
+
+2. Compila el proyecto con `make`:
+
+   ```bash
+
+   make
+
+   ```
+
+3. Ejecuta la shell:
+
+   ```bash
+
+   ./shell
+
+   ```
+
+   *(También puedes compilar y ejecutar en un solo paso con `make run`.)*
+
+4. Para limpiar los archivos compilados (`.o` y ejecutable):
+
+   ```bash
+
+   make clean
+
+   ```
+
+---
+
+## 💻 Uso básico
+
+Una vez dentro de la shell verás el prompt `# `.
+
+- **Ver todos los comandos disponibles:**
+
+  ```text
+
+  # help
+
+  ```
+
+- **Ver la ayuda detallada de un comando concreto:**
+
+  ```text
+
+  # help mmap
+
+  # help jobs
+
+  ```
+
+- **Ejecutar comandos externos** (en primer plano, segundo plano con `&` o cambiando prioridad con `@pri`):
+
+  ```text
+
+  # ls -la
+
+  # sleep 10 &
+
+  # sleep 5 @10 &
+
+  # jobs
+
+  ```
+
+- **Salir de la shell:**
+
+  ```text
+
+  # exit
+
+  ```
+
+  *(También funciona con `quit`, `bye` o pulsando `Ctrl+D`.)*
