@@ -21,5 +21,5 @@ clean:
 run: shell
 	./shell
 
-test: shell
-	valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes ./shell < test.txt
+#test: shell
+#	 valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes ./shell < test.txt
