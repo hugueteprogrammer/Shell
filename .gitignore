@@ -2,7 +2,6 @@
 *.o
 *.out
 shell
-p3
 
 # Archivos de depuración / core dumps
 *.dSYM/
@@ -14,3 +13,4 @@ vgcore.*
 .idea/
 *.swp
 test.txt
+cmake-build-debug/
