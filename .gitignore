@@ -13,4 +13,4 @@ vgcore.*
 .vscode/
 .idea/
 *.swp
-*~
+test.txt
